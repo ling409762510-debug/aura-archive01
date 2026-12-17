@@ -1017,12 +1017,12 @@
                   >
                 </div>
                 <div>
-                  <label for="input-fp-partner" class="block text-[11px] mb-1" style="color: var(--ink-muted);">TA 的光谱指纹码（输入或点下方模拟对象的码）</label>
+                  <label id="label-fp-partner" for="input-fp-partner" class="block text-[11px] mb-1" style="color: var(--ink-muted);">TA 的光谱指纹码（请先让 TA 完成测评后发给你）</label>
                   <input
                     id="input-fp-partner"
                     type="text"
-                    value="AT04-2448389056"
-                    placeholder="如 AT04-2448389056"
+                    value=""
+                    placeholder="粘贴 TA 测完后发来的指纹码，如 AT04-2448389056"
                     class="editorial-input w-full px-3.5 py-2.5 text-xs font-mono tracking-[0.14em] uppercase focus:outline-none"
                   >
                 </div>
@@ -1046,8 +1046,8 @@
                 立即解码双人真实合盘
               </button>
 
-              <!-- Collapsible Archetype Dropdown Preview -->
-              <details class="mt-3.5 pt-3 hairline-t">
+              <!-- Collapsible Archetype Dropdown Preview (Preview Mode Only) -->
+              <details id="couple-dropdown-preview" class="mt-3.5 pt-3 hairline-t">
                 <summary class="text-[11px] cursor-pointer select-none" style="color: var(--ink-faint);">
                   或按原型下拉快速预览组合
                 </summary>
@@ -1064,6 +1064,43 @@
               </details>
             </div>
 
+            <!-- Waiting State: Shown in Production Until Partner's Real Fingerprint Code Is Entered -->
+            <div id="couple-waiting-card" class="hidden glass-panel p-6 flex flex-col gap-4 fade-in" style="border: 0.8px solid var(--hairline-strong);">
+              <div class="text-center">
+                <span class="font-editorial-en italic text-xs tracking-[0.22em] uppercase" style="color: var(--accent);">AWAITING PARTNER FILM</span>
+                <h4 class="font-literary text-lg font-normal mt-1.5 mb-2" style="color: var(--ink);">
+                  等 TA 测完发来指纹码，再一起显影双人星图
+                </h4>
+                <p class="text-[11px] leading-[1.85] m-0" style="color: var(--ink-muted);">
+                  为了保证合盘真实准确，系统不会替 TA 预设结果。你们只需异地各自测完 36 题，交换底片短码即可瞬间叠加出专属双人档案。
+                </p>
+              </div>
+              <div class="inner-box p-4 flex flex-col gap-2.5 text-[11px] leading-[1.75]" style="color: var(--ink-muted);">
+                <div class="flex items-start gap-2.5">
+                  <span class="font-editorial-en italic text-xs font-semibold shrink-0" style="color: var(--accent);">01</span>
+                  <span>把本页链接和<strong>同一个双人口令</strong>发给 TA（双方共用同一口令，异地各自手机打开即可）。</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="font-editorial-en italic text-xs font-semibold shrink-0" style="color: var(--accent);">02</span>
+                  <span>点下方按钮复制你的指纹码发给 TA，等 TA 测完把 TA 的指纹码发回给你。</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="font-editorial-en italic text-xs font-semibold shrink-0" style="color: var(--accent);">03</span>
+                  <span>把 TA 的指纹码粘贴进上方输入框，点击「立即解码双人真实合盘」，即刻解锁星图、潜台词词典与救火剧本。</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                id="btn-waiting-copy-invite"
+                class="primary-cta w-full py-2.5 text-xs tracking-[0.12em] font-medium flex items-center justify-center gap-1.5"
+              >
+                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                复制我的指纹码 + 邀请 TA 来测
+              </button>
+            </div>
+
+            <!-- Decoded Couple Report Body -->
+            <div id="couple-report-body" class="flex flex-col gap-5">
             <!-- Couple Editorial Quick-Jump Micro-TOC -->
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
               <button type="button" class="toc-pill is-active" data-scroll-target="cp-hero-card">合盘总览</button>
@@ -1245,6 +1282,7 @@
               <h4 class="font-literary text-lg font-normal mt-0 mb-3" style="color: var(--ink);">本月专属升温小仪式</h4>
               <ul id="cp-rituals" class="flex flex-col gap-3 text-xs leading-[1.8] list-none p-0 m-0" style="color: var(--ink-muted);"></ul>
             </div>
+            </div><!-- /couple-report-body -->
           </div>
         </div>
       </section>
@@ -2009,6 +2047,7 @@
         previewArchetypeId: 'pushpull',
         coupleDataA: null, // { id, scores, fp }
         coupleDataB: null,
+        partnerCodeEntered: false,
         lastCoupleInsight: null,
         activeCoupleScene: 'cold',
         covenantChecks: [false, false, false, false, false],
@@ -2088,6 +2127,14 @@
         $('archetype-switcher-wrap').classList.toggle('hidden', !showTools);
         $('btn-prefill-unlock').classList.toggle('hidden', !showTools);
         $('partner-mock-chips').classList.toggle('hidden', !showTools);
+        $('couple-dropdown-preview').classList.toggle('hidden', !showTools);
+        $('label-fp-partner').textContent = showTools
+          ? 'TA 的光谱指纹码（输入或点下方模拟对象的码）'
+          : 'TA 的光谱指纹码（请先让 TA 完成测评后发给你）';
+        if (!showTools && !state.partnerCodeEntered) {
+          state.coupleDataB = null;
+          $('input-fp-partner').value = '';
+        }
         $('btn-exit-live-preview').classList.toggle('hidden', !(state.previewMode && state.simulatingLiveShelf));
 
         if (!showTools) {
@@ -2847,14 +2894,14 @@
           const sA = getDisplayScores(state.myArchetypeId);
           state.coupleDataA = { id: state.myArchetypeId, scores: sA, fp: encodeFingerprint(state.myArchetypeId, sA) };
         }
-        if (!state.coupleDataB) {
+        if (!state.coupleDataB && isToolsVisible()) {
           const sB = ARCHETYPES.island.baseline;
           state.coupleDataB = { id: 'island', scores: sB, fp: encodeFingerprint('island', sB) };
         }
         $('input-fp-me').value = state.coupleDataA.fp;
-        $('input-fp-partner').value = state.coupleDataB.fp;
+        $('input-fp-partner').value = state.coupleDataB ? state.coupleDataB.fp : '';
         $('sel-my-type').value = state.coupleDataA.id;
-        $('sel-partner-type').value = state.coupleDataB.id;
+        $('sel-partner-type').value = state.coupleDataB ? state.coupleDataB.id : 'island';
       }
 
       const ARCHETYPE_SUBTEXT = {
@@ -3308,6 +3355,16 @@
         syncCoupleInputs();
         const dataA = state.coupleDataA;
         const dataB = state.coupleDataB;
+        const hasPartner = Boolean(dataB);
+        $('couple-waiting-card').classList.toggle('hidden', hasPartner);
+        $('couple-report-body').classList.toggle('hidden', !hasPartner);
+        if (!hasPartner) {
+          syncAmbientOrbs(ARCHETYPES[dataA.id].glow1, ARCHETYPES[dataA.id].glow2);
+          if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+          }
+          return;
+        }
         const archA = ARCHETYPES[dataA.id];
         const archB = ARCHETYPES[dataB.id];
         const scoresA = dataA.scores;
@@ -3911,6 +3968,19 @@
           copyText(inviteText, '已复制指纹码与邀请话术，快发给 TA');
         });
 
+        // Waiting Card Copy Invite Button
+        $('btn-waiting-copy-invite').addEventListener('click', () => {
+          const fp = $('input-fp-me').value || $('my-fingerprint-display').textContent;
+          const arch = ARCHETYPES[(state.coupleDataA && state.coupleDataA.id) || state.previewArchetypeId];
+          const cleanUrl = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+            ? window.location.href.split('?')[0]
+            : '';
+          const linkPart = cleanUrl ? `
+测评入口：${cleanUrl}` : '';
+          const inviteText = `我刚做完《亲密关系·情绪光谱》测评，我是【${arch.name} · ${arch.colorName}】，我的指纹码是：${fp}。你也用咱俩的双人口令测一遍，测完把你的指纹码发我，一起解锁双人合盘和潜台词词典~${linkPart}`;
+          copyText(inviteText, '已复制你的指纹码与邀请文案，快发给 TA 吧');
+        });
+
         // Partner Quick Fingerprint Chips
         document.querySelectorAll('[data-partner-fp]').forEach(btn => {
           btn.addEventListener('click', () => {
@@ -3918,7 +3988,10 @@
             const decB = decodeFingerprint(btn.dataset.partnerFp);
             const decA = decodeFingerprint($('input-fp-me').value);
             if (decA) state.coupleDataA = decA;
-            if (decB) state.coupleDataB = decB;
+            if (decB) {
+              state.coupleDataB = decB;
+              state.partnerCodeEntered = true;
+            }
             renderCoupleReport();
             showToast(`已载入 TA 的指纹码：${btn.textContent}`);
           });
@@ -3926,20 +3999,30 @@
 
         // Decode Couple Button
         $('btn-decode-couple').addEventListener('click', () => {
-          const decA = decodeFingerprint($('input-fp-me').value);
-          const decB = decodeFingerprint($('input-fp-partner').value);
+          const rawA = ($('input-fp-me').value || '').trim();
+          const rawB = ($('input-fp-partner').value || '').trim();
+          const decA = decodeFingerprint(rawA);
           if (!decA) {
             showToast('我的指纹码格式有误，应为如 AT02-8026565838');
             return;
           }
+          if (!rawB) {
+            showToast('请先粘贴 TA 测完后发给你的指纹码');
+            $('input-fp-partner').focus();
+            return;
+          }
+          const decB = decodeFingerprint(rawB);
           if (!decB) {
             showToast('TA 的指纹码格式有误，应为如 AT04-2448389056');
             return;
           }
           state.coupleDataA = decA;
           state.coupleDataB = decB;
+          state.partnerCodeEntered = true;
           renderCoupleReport();
-          showToast('双人指纹码解码完成，已生成真实叠加合盘');
+          showToast('双人指纹码解码完成，已显影真实叠加合盘');
+          const hero = $('cp-hero-card');
+          if (hero) setTimeout(() => hero.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
         });
 
         // Dropdown fallback selectors
@@ -3954,6 +4037,7 @@
           const id = $('sel-partner-type').value;
           const sc = ARCHETYPES[id].baseline;
           state.coupleDataB = { id, scores: sc, fp: encodeFingerprint(id, sc) };
+          state.partnerCodeEntered = true;
           renderCoupleReport();
         });
 
@@ -4036,12 +4120,18 @@
         $('btn-toggle-live-preview').addEventListener('click', () => {
           state.simulatingLiveShelf = true;
           applyShelfModeUI();
+          if (state.view === 'result' && state.activeTab === 'couple' && state.tier === 'duo') {
+            renderCoupleReport();
+          }
           showToast('已切换为「正式上架纯净态」，可亲自验证防白嫖效果');
         });
 
         $('btn-exit-live-preview').addEventListener('click', () => {
           state.simulatingLiveShelf = false;
           applyShelfModeUI();
+          if (state.view === 'result' && state.activeTab === 'couple' && state.tier === 'duo') {
+            renderCoupleReport();
+          }
           showToast('已恢复预览试玩工具条');
         });
 
